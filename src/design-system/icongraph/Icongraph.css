@@ -55,6 +55,7 @@
 .ig-empty { margin: 64px 0; text-align: center; font-size: 14px; color: #777777; }
 .ig-groups { display: flex; flex-direction: column; gap: 32px; margin-top: 24px; }
 .ig-group-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #333333; }
+.ig-sections { display: flex; flex-direction: column; gap: 12px; }
 .ig-grid { display: flex; flex-wrap: wrap; gap: 12px; }
 .ig-card {
   box-sizing: border-box;
