@@ -7,6 +7,21 @@ export interface ExplorerItem {
   category: string
   tags: string[]
   keywords?: string[]
+  // 같은 category 안에서 Figma 섹션 단위로 줄을 바꿉니다. 값이 바뀌면 새 줄에서 시작합니다.
+  section?: number
+}
+
+// Figma 섹션과 같이 한 줄에 최대 12개까지 배치합니다.
+const COLUMNS = 12
+const GAP = 12
+
+function splitSections<T extends ExplorerItem>(items: T[]): T[][] {
+  const chunks: T[][] = []
+  items.forEach((item, i) => {
+    if (i > 0 && item.section === items[i - 1].section) chunks[chunks.length - 1].push(item)
+    else chunks.push([item])
+  })
+  return chunks
 }
 
 interface Props<T extends ExplorerItem> {
@@ -78,8 +93,14 @@ export default function IconExplorer<T extends ExplorerItem>({
             {grouped.map((g) => (
               <div key={g.category}>
                 {showCategoryLabels && <h3 className="ig-group-title">{g.category}</h3>}
-                <div className="ig-grid">
-                  {g.items.map((item) => (
+                <div className="ig-sections">
+                  {splitSections(g.items).map((chunk, ci) => (
+                    <div
+                      key={ci}
+                      className="ig-grid"
+                      style={chunk[0].section === undefined ? undefined : { maxWidth: COLUMNS * cardSize + (COLUMNS - 1) * GAP }}
+                    >
+                  {chunk.map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -97,6 +118,8 @@ export default function IconExplorer<T extends ExplorerItem>({
                     >
                       {renderCard(item, hoverId === item.id)}
                     </button>
+                  ))}
+                    </div>
                   ))}
                 </div>
               </div>
