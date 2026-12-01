@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import IcongraphGuide from './IcongraphGuide'
 import { Icon3DTab, MonochromeTab, MotionTab, MultiColorTab } from './IcongraphIcons'
 import '../foundation/Typography.css'
@@ -16,8 +16,25 @@ const tabs = [
 
 type TabId = (typeof tabs)[number]['id']
 
+// 탭별 링크: #Icongraphy/monochrome 처럼 해시 두 번째 구간에 탭 id를 둡니다. 없으면 guide입니다.
+function tabFromHash(): TabId {
+  const id = decodeURIComponent(window.location.hash.slice(1)).split('/')[1]
+  return tabs.some((t) => t.id === id) ? (id as TabId) : 'guide'
+}
+
 export default function IcongraphPage() {
-  const [active, setActive] = useState<TabId>('guide')
+  const [active, setActive] = useState<TabId>(tabFromHash)
+
+  useEffect(() => {
+    const onHashChange = () => setActive(tabFromHash())
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const selectTab = (id: TabId) => {
+    window.location.hash = `Icongraphy/${id}`
+    setActive(id)
+  }
   const ActivePage = tabs.find((t) => t.id === active)!.Page
 
   return (
@@ -40,7 +57,7 @@ export default function IcongraphPage() {
             aria-selected={active === t.id}
             aria-controls="ig-tabpanel"
             className={`ds-tabs__tab${active === t.id ? ' ds-tabs__tab--active' : ''}`}
-            onClick={() => setActive(t.id)}
+            onClick={() => selectTab(t.id)}
           >
             {t.label}
           </button>
