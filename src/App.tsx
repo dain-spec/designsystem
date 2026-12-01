@@ -53,7 +53,8 @@ type PageName = keyof typeof pages
 const DEFAULT_PAGE: PageName = 'Design Token'
 
 function pageFromHash(): PageName {
-  const name = decodeURIComponent(window.location.hash.slice(1))
+  // 하위 경로(#Icongraphy/monochrome)가 있어도 첫 구간만 페이지 이름으로 봅니다.
+  const name = decodeURIComponent(window.location.hash.slice(1)).split('/')[0]
   return name in pages ? (name as PageName) : DEFAULT_PAGE
 }
 
